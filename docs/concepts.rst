@@ -6,8 +6,9 @@ it, either exact stochastic simulation or the mean-field ODE.
 
 .. code-block:: text
 
-    ReactionNetwork  +  population size N  -->  DirectMethodSimulator  --> Trajectory
-    (state size, reactions)                 -->  solve_mean_field       --> Trajectory
+    model builder (sir, ...)  -->  ReactionNetwork          -->  DirectMethodSimulator
+    rates per head + initial       (state size, reactions        solve_mean_field
+    counts                          with rate constants)
 
 Specification
 -------------
@@ -37,17 +38,18 @@ another). A reaction only involves a few species, so its vectors are stored as
 :class:`~cervoise.sparse.SparseVector`: their non-zero entries only. Dense lists
 like the ones above are converted.
 
-The rate of a reaction is a **rate per head** :math:`\beta_A`: for a first-order
-reaction it is the usual rate (the inverse of a mean duration), for an infection
-:math:`S + I \to 2I` it is the textbook transmission rate :math:`\beta`. The
-specification knows nothing about the population size, so the same network is
-reused for any population.
+The rate of a reaction is its **rate constant** :math:`k_A`, the rate of one group
+of reactants. The simulators only read these vectors and rate constants: they know
+nothing about populations, regions or what a reaction represents.
 
 Rates
 -----
 
-Given the population size :math:`N`, the rate per head becomes a rate constant per
-group of reactants (:func:`~cervoise.rates.rate_constant`),
+Epidemiological rates are given **per head**, :math:`\beta_A`: for a first-order
+reaction it is the usual rate (the inverse of a mean duration), for an infection
+:math:`S + I \to 2I` it is the textbook transmission rate :math:`\beta`. The model
+builder turns them into rate constants with the population size :math:`N`
+(:func:`~cervoise.rates.rate_constant`),
 
 .. math::
 
@@ -59,8 +61,11 @@ people with the same rates per head is therefore the down-sampling of the
 framework: the fractions follow the same mean-field equations, with larger
 fluctuations.
 
-The rate constants assume a population of :math:`N` people, so a simulation must
-start from counts that sum to :math:`N`; the simulators check it.
+The builder reads :math:`N` from the initial counts it is given, for example
+``sir(0.3, 0.1, initial_counts=[995, 5, 0])`` uses :math:`N = 1000`. The rate
+constants and the starting state come from the same numbers, so they cannot
+disagree. With space, each node will get its own size in the same way, from its own
+initial counts.
 
 Execution
 ---------

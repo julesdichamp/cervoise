@@ -15,16 +15,18 @@ import numpy as np
 from cervoise import DirectMethodSimulator, run_ensemble, solve_mean_field
 from cervoise.models import I, S, sir
 
-# Model: rates per head, in days^-1 (R0 = 0.3 / 0.1 = 3)
+# Model: rates per head, in days^-1 (R0 = 0.3 / 0.1 = 3); the population size
+# used for the rate constants is the sum of the initial counts
 POPULATION = 1000
-network = sir(transmission_rate=0.3, recovery_rate=0.1)
 initial = np.array([POPULATION - 2, 2, 0])  # (S, I, R)
+network = sir(transmission_rate=0.3, recovery_rate=0.1, initial_counts=initial)
 times = np.linspace(0.0, 120.0, 241)
 
 # 100 exact runs, reproducible from the seed, and the mean-field solution
-simulator = DirectMethodSimulator(network, population_size=POPULATION)
-ensemble = run_ensemble(simulator, initial, times, runs=100, seed=2026)
-mean_field = solve_mean_field(network, POPULATION, initial, times)
+ensemble = run_ensemble(
+    DirectMethodSimulator(network), initial, times, runs=100, seed=2026
+)
+mean_field = solve_mean_field(network, initial, times)
 
 figure, (curves, histogram) = plt.subplots(1, 2, figsize=(11.0, 4.0))
 

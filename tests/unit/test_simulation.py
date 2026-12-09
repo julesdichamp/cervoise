@@ -12,14 +12,14 @@ TIMES = np.linspace(0.0, 50.0, 51)
 
 def sir_simulator(population_size: int = 100) -> DirectMethodSimulator:
     """Return a simulator of SIR with R0 = 3 and the given population size."""
-    return DirectMethodSimulator(sir(0.3, 0.1), population_size)
+    return DirectMethodSimulator(sir(0.3, 0.1, [population_size, 0, 0]))
 
 
 def decay_simulator() -> DirectMethodSimulator:
     """Return a simulator of the pure decay A -> B with rate 1, for 5 people."""
     network = ReactionNetwork(2, (Reaction([1, 0], [0, 1], 1.0),))
 
-    return DirectMethodSimulator(network, 5)
+    return DirectMethodSimulator(network)
 
 
 def test_first_record_is_the_initial_state():
@@ -124,12 +124,6 @@ def test_invalid_times_are_rejected(times):
         )
 
 
-def test_initial_counts_must_sum_to_population_size():
-    """A simulator for N = 100 cannot start from 50 people."""
-    with pytest.raises(ValueError, match="population of 100"):
-        sir_simulator(100).run(np.array([45, 5, 0]), TIMES, np.random.default_rng(1))
-
-
 def test_repeated_recording_times_record_the_same_state():
     """With times [0, 1, 1, 2], the two records at t = 1 are equal."""
     trajectory = sir_simulator(1000).run(
@@ -157,7 +151,7 @@ def test_fire_applies_change_and_updates_dependent_propensities():
 
 def test_sir_dependency_graph():
     """Both SIR reactions change I, which both use: each affects both."""
-    assert _dependency_graph(sir(0.3, 0.1)) == ((0, 1), (0, 1))
+    assert _dependency_graph(sir(0.3, 0.1, [99, 1, 0])) == ((0, 1), (0, 1))
 
 
 def test_dependency_graph_skips_unaffected_reactions():
@@ -196,9 +190,3 @@ def test_catalyst_change_affects_nothing():
     )
 
     assert _dependency_graph(network) == ((0,), ())
-
-
-def test_simulator_rejects_invalid_population_size():
-    """The population size is checked when the simulator is created."""
-    with pytest.raises(ValueError, match="population_size"):
-        DirectMethodSimulator(sir(0.3, 0.1), 0.0)

@@ -38,7 +38,7 @@ def test_pure_decay_mean_and_binomial_variance():
     independently, so I(t) is binomial: mean I_0 p, variance I_0 p (1 - p).
     """
     network = ReactionNetwork(2, (Reaction([1, 0], [0, 1], 0.5),))
-    simulator = DirectMethodSimulator(network, 50)
+    simulator = DirectMethodSimulator(network)
     times = np.array([0.0, 1.0, 2.0])
     runs = 4000
     ensemble = run_ensemble(simulator, np.array([50, 0]), times, runs, seed=1)
@@ -66,10 +66,11 @@ def test_waiting_time_to_first_event_is_exponential():
     The total propensity is a_0 = (0.3/100) 90 10 + 0.1 10 = 3.7, so nothing has
     happened by time t with probability exp(-3.7 t) (Fact 1).
     """
-    simulator = DirectMethodSimulator(sir(0.3, 0.1), 100)
+    initial = np.array([90, 10, 0])
+    simulator = DirectMethodSimulator(sir(0.3, 0.1, initial))
     times = np.array([0.0, 0.1, 0.3])
     runs = 4000
-    ensemble = run_ensemble(simulator, np.array([90, 10, 0]), times, runs, seed=2)
+    ensemble = run_ensemble(simulator, initial, times, runs, seed=2)
 
     for time_index, time in enumerate(times[1:], start=1):
         unchanged = np.all(ensemble.counts[:, time_index] == [90, 10, 0], axis=1)
@@ -85,9 +86,10 @@ def test_first_event_is_an_infection_with_probability_a_si_over_a0():
     Recording at a time much shorter than the mean waiting time 1/3.7, runs with
     exactly one event are those that changed; an infection leaves S = 89 (Fact 2).
     """
-    simulator = DirectMethodSimulator(sir(0.3, 0.1), 100)
+    initial = np.array([90, 10, 0])
+    simulator = DirectMethodSimulator(sir(0.3, 0.1, initial))
     times = np.array([0.0, 0.002])
-    ensemble = run_ensemble(simulator, np.array([90, 10, 0]), times, 40000, seed=3)
+    ensemble = run_ensemble(simulator, initial, times, 40000, seed=3)
     final = ensemble.counts[:, 1]
     changed = np.any(final != [90, 10, 0], axis=1)
     infections_first = final[changed, 0] == 89
@@ -105,12 +107,11 @@ def test_sir_large_population_follows_mean_field():
     extinction has probability (1/3)^100 and plays no role).
     """
     population = 10000
-    network = sir(0.3, 0.1)
     initial = np.array([9900, 100, 0])
+    network = sir(0.3, 0.1, initial)
     times = np.linspace(0.0, 100.0, 101)
-    simulator = DirectMethodSimulator(network, population)
-    ensemble = run_ensemble(simulator, initial, times, 20, seed=4)
-    mean_field = solve_mean_field(network, population, initial, times)
+    ensemble = run_ensemble(DirectMethodSimulator(network), initial, times, 20, seed=4)
+    mean_field = solve_mean_field(network, initial, times)
 
     for species in (S, I, R):
         simulated = ensemble.mean().counts[:, species] / population
@@ -126,9 +127,9 @@ def test_mean_field_final_size_matches_closed_form():
     1 - z = exp(-R0 z): z = 0.8926.
     """
     population = 1_000_000
-    network = sir(0.25, 0.1)
     initial = np.array([population - 1, 1, 0])
-    solution = solve_mean_field(network, population, initial, np.array([0.0, 2000.0]))
+    network = sir(0.25, 0.1, initial)
+    solution = solve_mean_field(network, initial, np.array([0.0, 2000.0]))
 
     assert solution.counts[-1, R] / population == pytest.approx(
         sir_final_size(2.5), rel=1e-4
@@ -144,10 +145,10 @@ def test_early_extinction_probability_is_one_over_r0():
     800 (final size 0.797), a minor one rarely more than a few tens.
     """
     population = 1000
-    network = sir(0.2, 0.1)
     initial = np.array([population - 1, 1, 0])
+    network = sir(0.2, 0.1, initial)
     runs = 2000
-    simulator = DirectMethodSimulator(network, population)
+    simulator = DirectMethodSimulator(network)
     ensemble = run_ensemble(simulator, initial, np.array([0.0, 1000.0]), runs, seed=5)
     ever_infected = population - ensemble.counts[:, -1, S]
     extinct = ever_infected < 100

@@ -1,4 +1,4 @@
-r"""Declaration of reaction networks: reactions with rates per head."""
+r"""Declaration of reaction networks: reactions with their rate constants."""
 
 import math
 from collections.abc import Sequence
@@ -26,7 +26,7 @@ def _as_sparse(vector: SparseVector | Sequence[int] | np.ndarray) -> SparseVecto
 
 @dataclass(frozen=True, eq=False)
 class Reaction:
-    r"""One reaction of a network, with its rate per head.
+    r"""One reaction of a network, with its rate constant.
 
     A reaction :math:`A` consumes the reactants :math:`N^A` and creates the products
     :math:`M^A`, two vectors of non-negative integers indexed by the species (the
@@ -45,18 +45,20 @@ class Reaction:
     :class:`~cervoise.sparse.SparseVector`; they are stored sparse. Infections,
     recoveries and, later, travel between regions are all reactions of this form.
 
-    The rate is the **rate per head** :math:`\beta_A` (time\ :sup:`-1`) of the
-    step-by-step document (Section 7.9): for a first-order reaction it is the rate
-    constant itself, for infection :math:`S + I \to 2I` it is the textbook
-    transmission rate :math:`\beta`. It does not depend on the population size; the
-    rate constant is computed by :func:`cervoise.rates.rate_constant`.
+    The rate is the **rate constant** :math:`k_A`, the rate of one group of
+    reactants, so that the propensity is
+    :math:`a_A(\mathbf{x}) = k_A \prod_s x_s^{\underline{N^A_s}}`. For a
+    first-order reaction it is the usual rate (the inverse of a mean duration). For
+    higher orders it depends on the population: an infection with transmission rate
+    :math:`\beta` in a population of :math:`N` has :math:`k = \beta / N`. Model
+    builders do this conversion with :func:`cervoise.rates.rate_constant`.
 
     Instances compare by identity.
 
     Attributes:
         reactants: Reactant vector :math:`N^A`.
         products: Product vector :math:`M^A`, of the same size.
-        rate: Rate per head :math:`\beta_A`, finite and non-negative.
+        rate: Rate constant :math:`k_A`, finite and non-negative.
         change: Change vector :math:`r^A = M^A - N^A`, computed from the others.
     """
 
@@ -123,8 +125,8 @@ class ReactionNetwork:
     them. The meaning of each position belongs to the model that builds the network
     (for example the constants ``S, I, R = 0, 1, 2`` of :mod:`cervoise.models`).
 
-    The network is a pure specification: it does not depend on the population size
-    or on the simulation method.
+    The network is the complete model for the simulators: they only read the
+    reaction vectors and rate constants.
 
     Attributes:
         num_species: Length of the state vector, and of every reaction vector.

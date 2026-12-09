@@ -4,7 +4,6 @@ import numpy as np
 
 from cervoise.network import ReactionNetwork
 from cervoise.propensity import propensities, propensity
-from cervoise.rates import check_population, rate_constants
 from cervoise.selection import select_reaction
 from cervoise.trajectory import Trajectory
 
@@ -78,8 +77,7 @@ class DirectMethodSimulator:
        :math:`a_A(\mathbf{x}) / a_0(\mathbf{x})` (Fact 2),
     3. applies its change vector, :math:`\mathbf{x} \leftarrow \mathbf{x} + r^A`.
 
-    The trajectories are exact samples of the chemical master equation. The rate
-    constants :math:`k_A = \beta_A N^{1 - |N^A|}` are computed once, and after each
+    The trajectories are exact samples of the chemical master equation. After each
     event only the propensities of the affected reactions are recomputed.
 
     The simulation advances from one stop time to the next (here, the recording
@@ -90,24 +88,18 @@ class DirectMethodSimulator:
 
     Attributes:
         network: The reaction network to simulate.
-        population_size: Population size :math:`N`; initial counts must sum to it.
     """
 
-    def __init__(self, network: ReactionNetwork, population_size: float) -> None:
-        """Prepare the simulation of one network in a population of a given size.
+    def __init__(self, network: ReactionNetwork) -> None:
+        """Prepare the simulation of one network.
 
         Args:
-            network: The reaction network to simulate, with rates per head.
-            population_size: Simulated population size :math:`N > 0`.
-
-        Raises:
-            ValueError: If ``population_size`` is not positive and finite.
+            network: The reaction network to simulate, with its rate constants.
         """
         self.network = network
-        self.population_size = population_size
 
         # everything the simulation loop reads, prepared once
-        self._rate_constants = rate_constants(network, population_size)
+        self._rate_constants = tuple(reaction.rate for reaction in network.reactions)
         self._reactants = tuple(reaction.reactants for reaction in network.reactions)
         self._changes = tuple(reaction.change for reaction in network.reactions)
         self._dependents = _dependency_graph(network)
@@ -122,7 +114,7 @@ class DirectMethodSimulator:
 
         Args:
             initial_counts: Counts at ``times[0]``, shape ``(species,)``,
-                non-negative integers summing to the population size.
+                non-negative integers.
             times: Non-decreasing recording times; the simulation starts at the
                 first one.
             rng: Source of randomness; the run is reproducible for a given state of
@@ -144,8 +136,6 @@ class DirectMethodSimulator:
                 f"initial_counts must be {num_species} non-negative integers, got "
                 f"{initial_counts!r}."
             )
-
-        check_population(counts, self.population_size)
 
         rates = propensities(self._rate_constants, self._reactants, counts)
         recorded = np.empty((times.size, num_species), dtype=np.int64)

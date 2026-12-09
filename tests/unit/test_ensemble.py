@@ -13,7 +13,7 @@ INITIAL = np.array([190, 10, 0])
 
 def simulator() -> DirectMethodSimulator:
     """Return a simulator of SIR with R0 = 3 in a population of 200."""
-    return DirectMethodSimulator(sir(0.3, 0.1), 200)
+    return DirectMethodSimulator(sir(0.3, 0.1, INITIAL))
 
 
 def test_ensemble_has_one_trajectory_per_run():

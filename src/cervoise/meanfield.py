@@ -4,13 +4,10 @@ import numpy as np
 from scipy.integrate import solve_ivp
 
 from cervoise.network import ReactionNetwork
-from cervoise.rates import check_population, rate_constants
 from cervoise.trajectory import Trajectory
 
 
-def mean_field_derivative(
-    network: ReactionNetwork, population_size: float, counts: np.ndarray
-) -> np.ndarray:
+def mean_field_derivative(network: ReactionNetwork, counts: np.ndarray) -> np.ndarray:
     r"""Right-hand side of the mean-field equation, in counts.
 
     For large counts the falling factorials become powers and the counts follow
@@ -20,7 +17,8 @@ def mean_field_derivative(
         \frac{\mathrm{d} \mathbf{x}}{\mathrm{d} t}
         = \sum_A r^A\, k_A \prod_s x_s^{\,N^A_s}
 
-    (step-by-step document, Section 6). With :math:`k_A = \beta_A N^{1-|N^A|}`, the
+    (step-by-step document, Section 6). With the rate constants
+    :math:`k_A = \beta_A N^{1-|N^A|}` of :func:`cervoise.rates.rate_constant`, the
     fractions :math:`\mathbf{y} = \mathbf{x}/N` follow the textbook equations, for
     example :math:`\dot y_I = \beta y_S y_I - \gamma y_I` for SIR.
 
@@ -28,8 +26,7 @@ def mean_field_derivative(
     production solver: it is written for readability, with a loop over reactions.
 
     Args:
-        network: The reaction network, with rates per head.
-        population_size: Population size :math:`N` of the rate constants.
+        network: The reaction network, with its rate constants.
         counts: Current (real-valued) counts, shape ``(species,)``.
 
     Returns:
@@ -37,11 +34,9 @@ def mean_field_derivative(
     """
     derivative = np.zeros(network.num_species)
 
-    for rate_constant, reaction in zip(
-        rate_constants(network, population_size), network.reactions, strict=True
-    ):
+    for reaction in network.reactions:
         # mass-action rate of the reaction, with powers instead of falling factorials
-        reaction_rate = rate_constant
+        reaction_rate = reaction.rate
 
         for species, order in reaction.reactants:
             reaction_rate *= counts[species] ** order
@@ -55,7 +50,6 @@ def mean_field_derivative(
 
 def solve_mean_field(
     network: ReactionNetwork,
-    population_size: float,
     initial_counts: np.ndarray,
     times: np.ndarray,
     relative_tolerance: float = 1e-8,
@@ -64,10 +58,8 @@ def solve_mean_field(
     """Solve the mean-field equation on a time grid.
 
     Args:
-        network: The reaction network, with rates per head.
-        population_size: Population size :math:`N` of the rate constants.
-        initial_counts: Counts at ``times[0]``, shape ``(species,)``, summing to
-            ``population_size``.
+        network: The reaction network, with its rate constants.
+        initial_counts: Counts at ``times[0]``, shape ``(species,)``.
         times: Non-decreasing output times; the solution starts at the first one.
         relative_tolerance: Relative tolerance of the ODE solver.
         absolute_tolerance: Absolute tolerance of the ODE solver, in counts.
@@ -76,15 +68,12 @@ def solve_mean_field(
         The real-valued solution at every time of ``times``.
 
     Raises:
-        ValueError: If the population size is invalid or the initial counts do not
-            sum to it.
         RuntimeError: If the ODE solver fails, for example when the solution blows up.
     """
     times = np.asarray(times, dtype=float)
-    check_population(initial_counts, population_size)
 
     solution = solve_ivp(
-        lambda _time, counts: mean_field_derivative(network, population_size, counts),
+        lambda _time, counts: mean_field_derivative(network, counts),
         t_span=(times[0], times[-1]),
         y0=np.asarray(initial_counts, dtype=float),
         # implicit solver: copes with stiff networks (fast stages) and, unlike LSODA,
