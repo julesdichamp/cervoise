@@ -1,1 +1,8 @@
 share/
+.venv/
+docs/_build/
+docs/examples/
+*.egg-info/
+__pycache__/
+.coverage
+dist/

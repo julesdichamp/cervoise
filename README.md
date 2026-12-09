@@ -2,28 +2,45 @@
 
 CERVOISE = Covid19 : Estimation of Regional Virus Organization Infered using Stochastic Equation
 
-Notes can be found here: https://onedrive.live.com/edit.aspx?cid=cd3df43e61c65f01&page=view&resid=CD3DF43E61C65F01!514&parId=CD3DF43E61C65F01!513&app=Word
+The repository presents an approach to model epidemics as a stochastic reaction networks to solve the system exactly using Gillespie's direct method. 
 
-Contains:
-- README.md
-- Meetings.txt with past meetings notes
-- config.ini file with parameters for initial configuration
-- data directory
-- cervoise.py (main)
-- getFranceGeomDpts.py: compute data between and inside departments
-- models.py: compute models 
-- plotModels.py: plot models results
+## ⚠️ Important Notice
 
-Install:
- - install pip (typically : *conda install pip*)
- - REQUIRES_PYTHON = '>=3.6.0'
- - from the cervoise folder : *python setup.py install*
+The code is currently under a complete **refactor**. 
 
-TODO:
-- Get data from cases/deaths 
-- Get connections between regions (surface of contact) 
-- Create graph (including those datas) 
-- Chemical master equation + "diffusion" master equation
-- Solver 
-- Fit missing parameters 
-- Validation procedure (either by training on Italy data) or by iteratively fit on n data and predict on n+1 
+The previous prototype (`cervoise.py`, configuration files, plotting scripts) is kept
+in release `v1.0.0`: `git checkout v1.0.0`.
+
+## Contents
+
+- `src/cervoise/`: the library
+- `tests/`: unit and integration tests
+- `docs/`: Sphinx documentation
+- `examples/`: example gallery, rendered in the documentation
+- `data/`: French regions and departments data
+- `getFranceGeom.py`: geography of the French regions and departments (to be ported)
+- `Meetings.txt`: past meeting notes
+
+## Install
+
+With [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv sync
+```
+
+Or with pip (25.1 or later):
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e . --group dev --group docs
+```
+
+## Test and build the documentation
+
+```bash
+uv run pytest --cov --cov-branch
+uv run sphinx-build -W -b html docs docs/_build/html
+```
+
+Without uv, use `.venv/bin/python -m pytest` and `.venv/bin/sphinx-build`.
