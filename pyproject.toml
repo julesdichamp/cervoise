@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cervoise"
+version = "0.1.0"
+description = "Exact stochastic simulation of epidemics as reaction networks"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Jules Dichamp", email = "jules.dichamp@gmail.com" }]
+dependencies = ["numpy", "scipy"]
+
+# development tools are dependency groups (PEP 735), not user-facing extras:
+# uv installs them with `uv sync`, pip >= 25.1 with `pip install --group dev`
+[dependency-groups]
+dev = ["pytest", "pytest-cov", "ruff", "matplotlib"]
+docs = ["sphinx", "sphinx-rtd-theme", "matplotlib"]
+
+[tool.uv]
+# dependency groups and default-groups are ignored by older uv versions
+required-version = ">=0.5"
+# `uv sync` and `uv run` set up everything needed to test and build the docs
+default-groups = ["dev", "docs"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# tests import the package from src, installed or not
+pythonpath = ["src"]
+# recommended for new projects:
+# https://docs.pytest.org/en/stable/explanation/goodpractices.html
+addopts = ["--import-mode=importlib", "--strict-markers"]
+
+[tool.coverage.run]
+source = ["cervoise"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 100
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+include = ["src/**/*.py", "tests/**/*.py", "examples/**/*.py", "docs/conf.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "D", "N"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"docs/conf.py" = ["D100"]
