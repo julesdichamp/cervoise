@@ -35,7 +35,7 @@ Simulation
 .. automodule:: cervoise.simulation
    :members:
 
-.. automodule:: cervoise.ensemble
+.. automodule:: cervoise.runs
    :members:
 
 .. automodule:: cervoise.meanfield
@@ -44,5 +44,5 @@ Simulation
 Outputs
 -------
 
-.. automodule:: cervoise.trajectory
+.. automodule:: cervoise.outputs
    :members:

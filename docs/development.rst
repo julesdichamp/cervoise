@@ -32,9 +32,11 @@ Documentation
     uv run sphinx-build -W -b html docs docs/_build/html
 
 Warnings are errors. The examples gallery is generated from the scripts in
-``examples/``: the first line of a script docstring is the page title, the rest its
-description, and the script is run to produce the figures. Adding an example is
-adding a script.
+``examples/``: the first line of a script docstring is the page title and the rest
+its description. Each script takes the figure file to write as its only argument
+(``python examples/sir_basic.py figure.svg``); the build runs it that way, with an
+SVG file, and shows the figure and the source. Adding an example is adding a script
+with this command-line interface; a script that fails makes the build fail.
 
 Continuous integration
 ----------------------

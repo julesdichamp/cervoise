@@ -1,15 +1,15 @@
 """CERVOISE: exact stochastic simulation of epidemics as reaction networks."""
 
-from cervoise.ensemble import run_ensemble
 from cervoise.meanfield import mean_field_derivative, solve_mean_field
 from cervoise.models import sir
 from cervoise.network import Reaction, ReactionNetwork
+from cervoise.outputs import Ensemble, Trajectory
 from cervoise.propensity import falling_factorial, propensities, propensity
 from cervoise.rates import rate_constant
+from cervoise.runs import run_ensemble
 from cervoise.selection import select_reaction
 from cervoise.simulation import DirectMethodSimulator
 from cervoise.sparse import SparseVector
-from cervoise.trajectory import Ensemble, Trajectory
 
 __all__ = [
     "DirectMethodSimulator",

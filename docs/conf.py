@@ -1,16 +1,19 @@
 """Sphinx configuration of the CERVOISE documentation."""
 
 import ast
+import os
+import subprocess
 import sys
 from pathlib import Path
 
 DOCS_DIR = Path(__file__).resolve().parent
 REPOSITORY_DIR = DOCS_DIR.parent
+SOURCE_DIR = REPOSITORY_DIR / "src"
 EXAMPLES_DIR = REPOSITORY_DIR / "examples"
 GALLERY_DIR = DOCS_DIR / "examples"
 
 # document the package from src, installed or not
-sys.path.insert(0, str(REPOSITORY_DIR / "src"))
+sys.path.insert(0, str(SOURCE_DIR))
 
 project = "CERVOISE"
 author = "Jules Dichamp"
@@ -21,7 +24,6 @@ extensions = [
     "sphinx.ext.napoleon",
     "sphinx.ext.mathjax",
     "sphinx.ext.viewcode",
-    "matplotlib.sphinxext.plot_directive",
 ]
 
 html_theme = "sphinx_rtd_theme"
@@ -31,19 +33,35 @@ autodoc_member_order = "bysource"
 napoleon_google_docstring = True
 napoleon_numpy_docstring = False
 
-# examples: show the source next to the figures, PNG only
-plot_basedir = str(EXAMPLES_DIR)
-plot_include_source = True
-plot_html_show_source_link = False
-plot_html_show_formats = False
-plot_formats = [("png", 110)]
+
+def run_example(script: Path, figure: Path) -> None:
+    """Run an example script, which saves its figure to the given file.
+
+    The script runs in a separate process, exactly as from the command line, with
+    ``src`` on its path so that the package is found even when not installed.
+
+    Args:
+        script: Path of the example script.
+        figure: File the script writes its figure to.
+
+    Raises:
+        subprocess.CalledProcessError: If the script fails, which fails the build.
+    """
+    environment = dict(os.environ)
+    environment["PYTHONPATH"] = os.pathsep.join(
+        filter(None, [str(SOURCE_DIR), environment.get("PYTHONPATH")])
+    )
+
+    subprocess.run(
+        [sys.executable, str(script), str(figure)], check=True, env=environment
+    )
 
 
 def write_example_page(script: Path) -> str:
-    """Write the gallery page of one example script.
+    """Run one example script and write its gallery page.
 
-    The title is the first line of the script docstring, the description the rest
-    of it; the plot directive runs the script and shows its source and figures.
+    The title is the first line of the script docstring and the description the
+    rest of it; the page then shows the figure and the source of the script.
 
     Args:
         script: Path of the example script.
@@ -54,6 +72,9 @@ def write_example_page(script: Path) -> str:
     docstring = ast.get_docstring(ast.parse(script.read_text())) or script.stem
     title, _, description = docstring.partition("\n")
     page_name = script.stem
+    figure_name = f"{page_name}.svg"
+
+    run_example(script, GALLERY_DIR / figure_name)
 
     page = "\n".join(
         [
@@ -62,7 +83,11 @@ def write_example_page(script: Path) -> str:
             "",
             description.strip(),
             "",
-            f".. plot:: {script.name}",
+            f".. image:: {figure_name}",
+            f"   :alt: {title}",
+            "",
+            ".. literalinclude:: " + os.path.relpath(script, GALLERY_DIR),
+            "   :language: python",
             "",
         ]
     )
@@ -72,7 +97,7 @@ def write_example_page(script: Path) -> str:
 
 
 def write_gallery() -> None:
-    """Write one page per script in examples/ and the gallery index."""
+    """Run every script in examples/ and write its page and the gallery index."""
     GALLERY_DIR.mkdir(exist_ok=True)
     page_names = [
         write_example_page(script) for script in sorted(EXAMPLES_DIR.glob("*.py"))
@@ -84,7 +109,9 @@ def write_gallery() -> None:
             "========",
             "",
             "Each example is a script in the ``examples/`` directory of the "
-            "repository. The figures below are produced by running it.",
+            "repository. It takes the figure file to write as argument, for "
+            "example ``python examples/sir_basic.py figure.svg``. The figures "
+            "below are produced by running it.",
             "",
             ".. toctree::",
             "   :maxdepth: 1",

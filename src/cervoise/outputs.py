@@ -82,16 +82,19 @@ class Ensemble:
     Attributes:
         times: Recording times, shape ``(times,)``.
         counts: Counts, shape ``(runs, times, species)``.
+        seeds: Seed of each run, shape ``(runs,)``, or ``None`` if unknown.
     """
 
     times: np.ndarray
     counts: np.ndarray
+    seeds: np.ndarray | None = None
 
     def __post_init__(self) -> None:
         """Check that the shapes are consistent and lock the arrays.
 
         Raises:
-            ValueError: If :attr:`counts` is not of shape ``(runs, times, species)``.
+            ValueError: If :attr:`counts` is not of shape ``(runs, times, species)``,
+                or if :attr:`seeds` is not of shape ``(runs,)``.
         """
         object.__setattr__(self, "times", _read_only(self.times))
         object.__setattr__(self, "counts", _read_only(self.counts))
@@ -102,19 +105,33 @@ class Ensemble:
                 f"{self.counts.shape}."
             )
 
+        if self.seeds is not None:
+            object.__setattr__(self, "seeds", _read_only(self.seeds))
+
+            if self.seeds.shape != (self.num_runs,):
+                raise ValueError(
+                    f"seeds must have shape ({self.num_runs},), got {self.seeds.shape}."
+                )
+
     @classmethod
-    def from_trajectories(cls, trajectories: Sequence[Trajectory]) -> "Ensemble":
+    def from_trajectories(
+        cls,
+        trajectories: Sequence[Trajectory],
+        seeds: np.ndarray | None = None,
+    ) -> "Ensemble":
         """Stack trajectories recorded on the same grid.
 
         Args:
             trajectories: At least one trajectory; all share times and species.
+            seeds: Seed of each trajectory, or ``None`` if unknown.
 
         Returns:
             The ensemble of these runs.
 
         Raises:
-            ValueError: If there is no trajectory, or if they do not share the same
-                times and number of species.
+            ValueError: If there is no trajectory, if they do not share the same
+                times and number of species, or if there is not one seed per
+                trajectory.
         """
         if not trajectories:
             raise ValueError("An ensemble needs at least one trajectory.")
@@ -130,6 +147,7 @@ class Ensemble:
         return cls(
             times=first.times,
             counts=np.stack([trajectory.counts for trajectory in trajectories]),
+            seeds=seeds,
         )
 
     @property
@@ -157,7 +175,7 @@ class Ensemble:
             index: Index of the run.
 
         Returns:
-            The trajectory of that run.
+            The trajectory of that run. Its seed, if known, is ``seeds[index]``.
         """
         return Trajectory(times=self.times, counts=self.counts[index])
 

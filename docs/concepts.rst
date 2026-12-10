@@ -92,9 +92,11 @@ are the state after every event up to :math:`t`. The simulator stops at every
 recording time and draws a fresh waiting time afterwards; the exponential law is
 memoryless, so this does not change the law of the trajectories. The same mechanism
 will stop runs where rates change (interventions) or where a run is paused. All runs of an
-:class:`~cervoise.trajectory.Ensemble` share the grid, so they are averaged point by
-point. :func:`~cervoise.ensemble.run_ensemble` gives each run its own random stream,
-spawned from one seed: the ensemble and each run are reproducible.
+:class:`~cervoise.outputs.Ensemble` share the grid, so they are averaged point by
+point. :func:`~cervoise.runs.run_ensemble` takes one seed per run, and run ``i`` uses
+``numpy.random.default_rng(seeds[i])``: any run can be replayed alone with
+:meth:`~cervoise.simulation.DirectMethodSimulator.run`, and an ensemble can be split
+into several calls. The ensemble keeps the seeds of its runs.
 
 What comes next
 ---------------

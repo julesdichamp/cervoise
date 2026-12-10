@@ -3,9 +3,9 @@ r"""Exact stochastic simulation with Gillespie's direct method."""
 import numpy as np
 
 from cervoise.network import ReactionNetwork
+from cervoise.outputs import Trajectory
 from cervoise.propensity import propensities, propensity
 from cervoise.selection import select_reaction
-from cervoise.trajectory import Trajectory
 
 
 def _checked_times(times: np.ndarray) -> np.ndarray:

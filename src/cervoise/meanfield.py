@@ -4,7 +4,7 @@ import numpy as np
 from scipy.integrate import solve_ivp
 
 from cervoise.network import ReactionNetwork
-from cervoise.trajectory import Trajectory
+from cervoise.outputs import Trajectory
 
 
 def mean_field_derivative(network: ReactionNetwork, counts: np.ndarray) -> np.ndarray:

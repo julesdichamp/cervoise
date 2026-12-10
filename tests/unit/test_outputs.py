@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from cervoise.trajectory import Ensemble, Trajectory
+from cervoise.outputs import Ensemble, Trajectory
 
 TIMES = np.array([0.0, 1.0])
 
@@ -106,3 +106,27 @@ def test_trajectories_compare_by_identity():
 
     assert first == first
     assert first != make_trajectory(1)
+
+
+def test_ensemble_seeds_default_to_unknown():
+    """Without seeds, the seed of each run is unknown."""
+    ensemble = Ensemble.from_trajectories([make_trajectory(1), make_trajectory(2)])
+
+    assert ensemble.seeds is None
+
+
+def test_ensemble_keeps_one_seed_per_run():
+    """Seeds [7, 3] are stored in run order, read-only."""
+    ensemble = Ensemble.from_trajectories(
+        [make_trajectory(1), make_trajectory(2)], seeds=np.array([7, 3])
+    )
+
+    assert ensemble.seeds.tolist() == [7, 3]
+    assert not ensemble.seeds.flags.writeable
+
+
+@pytest.mark.parametrize("seeds", [[7], [7, 3, 5], [[7, 3]]])
+def test_ensemble_needs_one_seed_per_run(seeds):
+    """Two runs need exactly two seeds, in a 1-D array."""
+    with pytest.raises(ValueError, match="seeds"):
+        Ensemble(TIMES, np.zeros((2, 2, 2)), seeds=np.array(seeds))

@@ -9,10 +9,10 @@ import numpy as np
 import pytest
 from scipy.optimize import brentq
 
-from cervoise.ensemble import run_ensemble
 from cervoise.meanfield import solve_mean_field
 from cervoise.models import I, R, S, sir
 from cervoise.network import Reaction, ReactionNetwork
+from cervoise.runs import run_ensemble
 from cervoise.simulation import DirectMethodSimulator
 
 
@@ -41,7 +41,7 @@ def test_pure_decay_mean_and_binomial_variance():
     simulator = DirectMethodSimulator(network)
     times = np.array([0.0, 1.0, 2.0])
     runs = 4000
-    ensemble = run_ensemble(simulator, np.array([50, 0]), times, runs, seed=1)
+    ensemble = run_ensemble(simulator, np.array([50, 0]), times, np.arange(runs))
     infectious = ensemble.counts[:, :, 0]
 
     for time_index, time in enumerate(times[1:], start=1):
@@ -70,7 +70,7 @@ def test_waiting_time_to_first_event_is_exponential():
     simulator = DirectMethodSimulator(sir(0.3, 0.1, initial))
     times = np.array([0.0, 0.1, 0.3])
     runs = 4000
-    ensemble = run_ensemble(simulator, initial, times, runs, seed=2)
+    ensemble = run_ensemble(simulator, initial, times, np.arange(runs))
 
     for time_index, time in enumerate(times[1:], start=1):
         unchanged = np.all(ensemble.counts[:, time_index] == [90, 10, 0], axis=1)
@@ -89,7 +89,7 @@ def test_first_event_is_an_infection_with_probability_a_si_over_a0():
     initial = np.array([90, 10, 0])
     simulator = DirectMethodSimulator(sir(0.3, 0.1, initial))
     times = np.array([0.0, 0.002])
-    ensemble = run_ensemble(simulator, initial, times, 40000, seed=3)
+    ensemble = run_ensemble(simulator, initial, times, np.arange(40000))
     final = ensemble.counts[:, 1]
     changed = np.any(final != [90, 10, 0], axis=1)
     infections_first = final[changed, 0] == 89
@@ -110,7 +110,9 @@ def test_sir_large_population_follows_mean_field():
     initial = np.array([9900, 100, 0])
     network = sir(0.3, 0.1, initial)
     times = np.linspace(0.0, 100.0, 101)
-    ensemble = run_ensemble(DirectMethodSimulator(network), initial, times, 20, seed=4)
+    ensemble = run_ensemble(
+        DirectMethodSimulator(network), initial, times, np.arange(20)
+    )
     mean_field = solve_mean_field(network, initial, times)
 
     for species in (S, I, R):
@@ -149,7 +151,9 @@ def test_early_extinction_probability_is_one_over_r0():
     network = sir(0.2, 0.1, initial)
     runs = 2000
     simulator = DirectMethodSimulator(network)
-    ensemble = run_ensemble(simulator, initial, np.array([0.0, 1000.0]), runs, seed=5)
+    ensemble = run_ensemble(
+        simulator, initial, np.array([0.0, 1000.0]), np.arange(runs)
+    )
     ever_infected = population - ensemble.counts[:, -1, S]
     extinct = ever_infected < 100
     tolerance = 4.0 * np.sqrt(0.25 / runs)
