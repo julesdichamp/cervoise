@@ -1,4 +1,4 @@
-r"""Integration tests: exact simulations against closed forms of the documents.
+r"""Integration tests of reactions in one well-mixed population, against closed forms.
 
 Each statistical test uses a fixed seed, so it is deterministic, and a tolerance of
 about 4 standard errors of the estimated quantity, so that a correct implementation
@@ -54,9 +54,11 @@ def test_pure_decay_mean_and_binomial_variance():
         mean_tolerance = 4.0 * np.sqrt(expected_variance / runs)
         variance_tolerance = 4.0 * expected_variance * np.sqrt(2.0 / (runs - 1))
 
-        assert values.mean() == pytest.approx(expected_mean, abs=mean_tolerance)
+        assert values.mean() == pytest.approx(
+            expected_mean, rel=mean_tolerance / expected_mean
+        )
         assert values.var(ddof=1) == pytest.approx(
-            expected_variance, abs=variance_tolerance
+            expected_variance, rel=variance_tolerance / expected_variance
         )
 
 
@@ -77,7 +79,7 @@ def test_waiting_time_to_first_event_is_exponential():
         expected = np.exp(-3.7 * time)
         tolerance = 4.0 * np.sqrt(expected * (1.0 - expected) / runs)
 
-        assert unchanged.mean() == pytest.approx(expected, abs=tolerance)
+        assert unchanged.mean() == pytest.approx(expected, rel=tolerance / expected)
 
 
 def test_first_event_is_an_infection_with_probability_a_si_over_a0():
@@ -96,17 +98,16 @@ def test_first_event_is_an_infection_with_probability_a_si_over_a0():
     expected = 2.7 / 3.7
     tolerance = 4.0 * np.sqrt(expected * (1.0 - expected) / changed.sum())
 
-    assert infections_first.mean() == pytest.approx(expected, abs=tolerance)
+    assert infections_first.mean() == pytest.approx(expected, rel=tolerance / expected)
 
 
 def test_sir_large_population_follows_mean_field():
     r"""SIR with R0 = 3, N = 10000, I_0 = 100: the fractions follow the ODE.
 
-    Fluctuations of one run are of order 1/sqrt(N) = 0.01 in fraction; the mean of
-    20 runs is within 0.01 of the mean-field solution at every time (early
-    extinction has probability (1/3)^100 and plays no role).
+    At every recording time after the start, the mean of 20 runs is within 4
+    standard errors of the mean-field solution (early extinction has probability
+    (1/3)^100 and plays no role).
     """
-    population = 10000
     initial = np.array([9900, 100, 0])
     network = sir(0.3, 0.1, initial)
     times = np.linspace(0.0, 100.0, 101)
@@ -116,26 +117,15 @@ def test_sir_large_population_follows_mean_field():
     mean_field = solve_mean_field(network, initial, times)
 
     for species in (S, I, R):
-        simulated = ensemble.mean().counts[:, species] / population
-        expected = mean_field.counts[:, species] / population
+        # skip t = 0, where runs and solution start from the same counts
+        for time_index in range(1, times.size):
+            values = ensemble.counts[:, time_index, species]
+            expected = mean_field.counts[time_index, species]
+            standard_error = values.std(ddof=1) / np.sqrt(values.size)
 
-        assert simulated.tolist() == pytest.approx(expected.tolist(), abs=0.01)
-
-
-def test_mean_field_final_size_matches_closed_form():
-    r"""SIR with R0 = 2.5 from one infectious person in 10^6.
-
-    The mean-field fraction ever infected, R(infinity)/N, solves
-    1 - z = exp(-R0 z): z = 0.8926.
-    """
-    population = 1_000_000
-    initial = np.array([population - 1, 1, 0])
-    network = sir(0.25, 0.1, initial)
-    solution = solve_mean_field(network, initial, np.array([0.0, 2000.0]))
-
-    assert solution.counts[-1, R] / population == pytest.approx(
-        sir_final_size(2.5), rel=1e-4
-    )
+            assert values.mean() == pytest.approx(
+                expected, rel=4.0 * standard_error / expected
+            )
 
 
 def test_early_extinction_probability_is_one_over_r0():
@@ -158,9 +148,13 @@ def test_early_extinction_probability_is_one_over_r0():
     extinct = ever_infected < 100
     tolerance = 4.0 * np.sqrt(0.25 / runs)
 
-    assert extinct.mean() == pytest.approx(0.5, abs=tolerance)
+    assert extinct.mean() == pytest.approx(0.5, rel=tolerance / 0.5)
 
-    # major outbreaks reach the mean-field final size, within finite-size noise
-    assert ever_infected[~extinct].mean() / population == pytest.approx(
-        sir_final_size(2.0), abs=0.02
+    # major outbreaks reach the mean-field final size, within 4 standard errors
+    major_fraction = ever_infected[~extinct] / population
+    standard_error = major_fraction.std(ddof=1) / np.sqrt(major_fraction.size)
+    expected = sir_final_size(2.0)
+
+    assert major_fraction.mean() == pytest.approx(
+        expected, rel=4.0 * standard_error / expected
     )

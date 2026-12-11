@@ -14,6 +14,9 @@ Specification
 .. automodule:: cervoise.models
    :members:
 
+.. automodule:: cervoise.spatial
+   :members:
+
 Rates
 -----
 

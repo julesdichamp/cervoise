@@ -2,9 +2,10 @@
 
 import numpy as np
 import pytest
+from scipy.optimize import brentq
 
 from cervoise.meanfield import mean_field_derivative, solve_mean_field
-from cervoise.models import sir
+from cervoise.models import R, sir
 from cervoise.network import Reaction, ReactionNetwork
 
 
@@ -41,3 +42,18 @@ def test_blow_up_raises():
 
     with pytest.raises(RuntimeError, match="failed"):
         solve_mean_field(network, np.array([1]), np.array([0.0, 2.0]))
+
+
+def test_sir_final_size_matches_closed_form():
+    r"""SIR with R0 = 2.5 from one infectious person in 10^6.
+
+    The mean-field fraction ever infected, R(infinity)/N, solves
+    1 - z = exp(-R0 z): z = 0.8926.
+    """
+    population = 1_000_000
+    initial = np.array([population - 1, 1, 0])
+    network = sir(0.25, 0.1, initial)
+    solution = solve_mean_field(network, initial, np.array([0.0, 2000.0]))
+    final_size = brentq(lambda z: 1.0 - z - np.exp(-2.5 * z), 1e-9, 1.0)
+
+    assert solution.counts[-1, R] / population == pytest.approx(final_size, rel=1e-4)

@@ -10,6 +10,7 @@ from cervoise.runs import run_ensemble
 from cervoise.selection import select_reaction
 from cervoise.simulation import DirectMethodSimulator
 from cervoise.sparse import SparseVector
+from cervoise.spatial import spatial_network
 
 __all__ = [
     "DirectMethodSimulator",
@@ -27,4 +28,5 @@ __all__ = [
     "select_reaction",
     "sir",
     "solve_mean_field",
+    "spatial_network",
 ]

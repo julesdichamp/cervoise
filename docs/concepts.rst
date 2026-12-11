@@ -64,8 +64,21 @@ fluctuations.
 The builder reads :math:`N` from the initial counts it is given, for example
 ``sir(0.3, 0.1, initial_counts=[995, 5, 0])`` uses :math:`N = 1000`. The rate
 constants and the starting state come from the same numbers, so they cannot
-disagree. With space, each node will get its own size in the same way, from its own
+disagree. With space, each node gets its own size in the same way, from its own
 initial counts.
+
+Space
+-----
+
+:func:`~cervoise.spatial.spatial_network` puts one local network on each node of a
+graph and links the nodes by hops. The state vector stacks the nodes: state
+:math:`s` of node :math:`i` is at position :math:`i K + s`, so counts reshape to
+``(nodes, K)``. Each node keeps the reactions and rate constants of its own local
+network, for example ``[sir(beta, gamma, counts) for counts in node_counts]``, and
+every state hops from :math:`i` to :math:`j` with the first-order reaction
+:math:`X_{i,s} \to X_{j,s}` of rate :math:`d_{ij}` per person. Hops are ordinary
+reactions: the simulators and the mean-field solver do not know about space.
+Populations stay balanced on average when :math:`N_i d_{ij} = N_j d_{ji}`.
 
 Execution
 ---------
@@ -101,7 +114,7 @@ into several calls. The ensemble keeps the seeds of its runs.
 What comes next
 ---------------
 
-Space (regions and travel), Erlang stages, reactions with a random outcome and the
-other modules of the framework all produce larger reaction networks of the same
-form, so the simulators above will not change. Agents change how an event is
+Erlang stages, reactions with a random outcome and the other modules of the
+framework all produce larger reaction networks of the same form, as space does, so
+the simulators above will not change. Agents change how an event is
 applied, not which reaction fires. The refactor plan lists the phases.

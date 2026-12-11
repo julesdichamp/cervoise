@@ -1,0 +1,238 @@
+[
+  {
+    "name": "Auvergne-Rhône-Alpes",
+    "population": 7920210,
+    "longitude": 4.583,
+    "latitude": 45.518,
+    "land_neighbours": [
+      "Bourgogne-Franche-Comté",
+      "Centre-Val de Loire",
+      "Nouvelle-Aquitaine",
+      "Occitanie",
+      "Provence-Alpes-Côte d'Azur"
+    ],
+    "air_routes": [
+      "Bretagne",
+      "Grand Est",
+      "Normandie",
+      "Nouvelle-Aquitaine",
+      "Occitanie",
+      "Pays de la Loire",
+      "Provence-Alpes-Côte d'Azur"
+    ]
+  },
+  {
+    "name": "Bourgogne-Franche-Comté",
+    "population": 1989395,
+    "longitude": 5.182,
+    "latitude": 47.274,
+    "land_neighbours": [
+      "Auvergne-Rhône-Alpes",
+      "Centre-Val de Loire",
+      "Grand Est",
+      "Ile-de-France"
+    ],
+    "air_routes": []
+  },
+  {
+    "name": "Bretagne",
+    "population": 2620584,
+    "longitude": -2.844,
+    "latitude": 48.176,
+    "land_neighbours": [
+      "Normandie",
+      "Pays de la Loire"
+    ],
+    "air_routes": [
+      "Auvergne-Rhône-Alpes",
+      "Grand Est",
+      "Hauts-de-France",
+      "Occitanie",
+      "Provence-Alpes-Côte d'Azur"
+    ]
+  },
+  {
+    "name": "Centre-Val de Loire",
+    "population": 2650208,
+    "longitude": 1.65,
+    "latitude": 47.503,
+    "land_neighbours": [
+      "Auvergne-Rhône-Alpes",
+      "Bourgogne-Franche-Comté",
+      "Ile-de-France",
+      "Normandie",
+      "Nouvelle-Aquitaine",
+      "Pays de la Loire"
+    ],
+    "air_routes": []
+  },
+  {
+    "name": "Corse",
+    "population": 1335979,
+    "longitude": 9.097,
+    "latitude": 42.129,
+    "land_neighbours": [],
+    "air_routes": [
+      "Auvergne-Rhône-Alpes",
+      "Bretagne",
+      "Grand Est",
+      "Hauts-de-France",
+      "Normandie",
+      "Nouvelle-Aquitaine",
+      "Occitanie",
+      "Pays de la Loire",
+      "Provence-Alpes-Côte d'Azur"
+    ]
+  },
+  {
+    "name": "Grand Est",
+    "population": 5511747,
+    "longitude": 5.768,
+    "latitude": 48.653,
+    "land_neighbours": [
+      "Bourgogne-Franche-Comté",
+      "Hauts-de-France",
+      "Ile-de-France"
+    ],
+    "air_routes": [
+      "Occitanie",
+      "Provence-Alpes-Côte d'Azur"
+    ]
+  },
+  {
+    "name": "Hauts-de-France",
+    "population": 5962662,
+    "longitude": 2.752,
+    "latitude": 49.974,
+    "land_neighbours": [
+      "Grand Est",
+      "Ile-de-France",
+      "Normandie"
+    ],
+    "air_routes": [
+      "Auvergne-Rhône-Alpes",
+      "Corse",
+      "Grand Est",
+      "Occitanie",
+      "Pays de la Loire",
+      "Provence-Alpes-Côte d'Azur"
+    ]
+  },
+  {
+    "name": "Ile-de-France",
+    "population": 12278210,
+    "longitude": 2.336,
+    "latitude": 48.806,
+    "land_neighbours": [
+      "Bourgogne-Franche-Comté",
+      "Centre-Val de Loire",
+      "Grand Est",
+      "Hauts-de-France",
+      "Normandie"
+    ],
+    "air_routes": [
+      "Auvergne-Rhône-Alpes",
+      "Bretagne",
+      "Corse",
+      "Grand Est",
+      "Hauts-de-France",
+      "Nouvelle-Aquitaine",
+      "Occitanie",
+      "Pays de la Loire",
+      "Provence-Alpes-Côte d'Azur"
+    ]
+  },
+  {
+    "name": "Normandie",
+    "population": 3242262,
+    "longitude": 0.091,
+    "latitude": 49.115,
+    "land_neighbours": [
+      "Bretagne",
+      "Centre-Val de Loire",
+      "Hauts-de-France",
+      "Ile-de-France",
+      "Pays de la Loire"
+    ],
+    "air_routes": [
+      "Auvergne-Rhône-Alpes",
+      "Corse",
+      "Occitanie",
+      "Provence-Alpes-Côte d'Azur"
+    ]
+  },
+  {
+    "name": "Nouvelle-Aquitaine",
+    "population": 6604391,
+    "longitude": 0.323,
+    "latitude": 45.29,
+    "land_neighbours": [
+      "Auvergne-Rhône-Alpes",
+      "Centre-Val de Loire",
+      "Occitanie",
+      "Pays de la Loire"
+    ],
+    "air_routes": [
+      "Auvergne-Rhône-Alpes",
+      "Bretagne",
+      "Corse",
+      "Grand Est",
+      "Hauts-de-France",
+      "Occitanie",
+      "Pays de la Loire",
+      "Provence-Alpes-Côte d'Azur"
+    ]
+  },
+  {
+    "name": "Occitanie",
+    "population": 5924858,
+    "longitude": 2.078,
+    "latitude": 43.661,
+    "land_neighbours": [
+      "Auvergne-Rhône-Alpes",
+      "Nouvelle-Aquitaine",
+      "Provence-Alpes-Côte d'Azur"
+    ],
+    "air_routes": [
+      "Grand Est",
+      "Pays de la Loire"
+    ]
+  },
+  {
+    "name": "Pays de la Loire",
+    "population": 3801797,
+    "longitude": -0.796,
+    "latitude": 47.514,
+    "land_neighbours": [
+      "Bretagne",
+      "Centre-Val de Loire",
+      "Normandie",
+      "Nouvelle-Aquitaine"
+    ],
+    "air_routes": [
+      "Grand Est",
+      "Nouvelle-Aquitaine",
+      "Occitanie",
+      "Provence-Alpes-Côte d'Azur"
+    ]
+  },
+  {
+    "name": "Provence-Alpes-Côte d'Azur",
+    "population": 5055651,
+    "longitude": 6.022,
+    "latitude": 43.95,
+    "land_neighbours": [
+      "Auvergne-Rhône-Alpes",
+      "Occitanie"
+    ],
+    "air_routes": [
+      "Bretagne",
+      "Centre-Val de Loire",
+      "Grand Est",
+      "Ile-de-France",
+      "Nouvelle-Aquitaine",
+      "Occitanie",
+      "Pays de la Loire"
+    ]
+  }
+]

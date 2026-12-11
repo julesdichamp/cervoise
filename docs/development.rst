@@ -6,9 +6,17 @@ Tests
 
 Unit tests (``tests/unit``) check each module against values computed by hand.
 Integration tests (``tests/integration``) check exact simulations against closed
-forms of the framework: binomial decay, exponential waiting times, the mean-field
-limit, the SIR final size and the early extinction probability :math:`1/R_0`. They
-use fixed seeds, so they are deterministic.
+forms, in three files:
+
+- ``test_compartments.py``: reactions in one well-mixed population (binomial decay,
+  exponential waiting times, the mean-field limit, the SIR final size and the early
+  extinction probability :math:`1/R_0`);
+- ``test_hopping.py``: hopping only (binomial counts on two nodes, a hexagon of
+  unequal nodes evening out, diffusion on a line);
+- ``test_compartments_with_hopping.py``: SIR on identical nodes, which follows the
+  SIR of one node.
+
+They use fixed seeds, so they are deterministic.
 
 .. code-block:: bash
 
